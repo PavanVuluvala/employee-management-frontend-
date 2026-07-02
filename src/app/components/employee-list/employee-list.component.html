@@ -1,0 +1,116 @@
+<div class="app">
+  <!-- Side rail -->
+  <aside class="rail">
+    <div class="rail-brand">
+      <span class="rail-mark">EL</span>
+      <div>
+        <div class="rail-title">Employee Ledger</div>
+        <div class="rail-sub">Management Console</div>
+      </div>
+    </div>
+
+    <nav class="rail-nav">
+      <button class="rail-link active">Roster</button>
+    </nav>
+
+    <div class="rail-footer">
+      <span class="dot" [class.online]="apiOnline === true" [class.offline]="apiOnline === false"></span>
+      <span>{{ apiOnline === null ? 'Checking API…' : apiOnline ? 'API connected' : 'API unreachable' }}</span>
+    </div>
+  </aside>
+
+  <!-- Main -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>Roster</h1>
+        <p class="eyebrow">{{ employees.length }} {{ employees.length === 1 ? 'entry' : 'entries' }} on file</p>
+      </div>
+      <button class="btn btn-primary" (click)="openAddModal()">+ Add Employee</button>
+    </header>
+
+    <!-- Stat strip -->
+    <section class="stat-strip">
+      <div class="stat-card" *ngFor="let s of stats">
+        <div class="stat-label">{{ s.department }}</div>
+        <div class="stat-value">{{ s.totalEmployees }}</div>
+        <div class="eyebrow" style="margin-top:2px">avg {{ currency(s.averageSalary) }}</div>
+      </div>
+    </section>
+
+    <!-- Controls -->
+    <section class="controls">
+      <input
+        type="search"
+        class="input"
+        placeholder="Search by name or email…"
+        [(ngModel)]="searchTerm"
+        (ngModelChange)="onSearchChange()"
+        id="searchInput"
+      />
+      <select class="input select" [(ngModel)]="selectedDepartment" (ngModelChange)="loadEmployees()">
+        <option value="">All departments</option>
+        <option *ngFor="let d of departmentNames" [value]="d">{{ d }}</option>
+      </select>
+      <button class="btn btn-ghost" (click)="refresh()">Refresh</button>
+    </section>
+
+    <!-- Table -->
+    <section class="ledger">
+      <div class="ledger-head">
+        <span>ID</span>
+        <span>Name</span>
+        <span>Department</span>
+        <span>Designation</span>
+        <span>Salary</span>
+        <span>Status</span>
+        <span></span>
+      </div>
+
+      <div class="ledger-body">
+        <div class="empty-state" *ngIf="loading">Loading roster…</div>
+
+        <div class="empty-state" *ngIf="!loading && loadError">
+          Couldn't reach the API. Is it running?<br />
+          <span style="font-family: var(--font-mono); font-size: 12px">{{ loadError }}</span>
+        </div>
+
+        <div class="empty-state" *ngIf="!loading && !loadError && employees.length === 0">
+          No employees match this view. Try adding one or clearing filters.
+        </div>
+
+        <div
+          class="ledger-row"
+          [ngClass]="deptClass(e.department)"
+          *ngFor="let e of employees"
+        >
+          <span class="emp-id">{{ formattedId(e.employeeId) }}</span>
+          <span>
+            <span class="emp-name">{{ e.fullName }}</span>
+            <span class="emp-email">{{ e.email }}</span>
+          </span>
+          <span>{{ e.department }}</span>
+          <span>{{ e.designation }}</span>
+          <span class="emp-salary">{{ currency(e.salary) }}</span>
+          <span class="tag" [class.tag-active]="e.isActive" [class.tag-inactive]="!e.isActive">
+            {{ e.isActive ? 'Active' : 'Inactive' }}
+          </span>
+          <span class="row-actions">
+            <button class="icon-btn" title="Edit" (click)="openEditModal(e)">✎</button>
+            <button class="icon-btn" title="Delete" (click)="deleteEmployee(e)">🗑</button>
+          </span>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<app-employee-form
+  [open]="modalOpen"
+  [editingEmployee]="editingEmployee"
+  [departmentSuggestions]="departmentNames"
+  (closed)="closeModal()"
+  (saved)="onSaved()"
+></app-employee-form>
+
+<div class="toast" [class.show]="!!toastMessage" [class.error]="toastError">{{ toastMessage }}</div>

@@ -1,0 +1,58 @@
+<div class="modal-backdrop" [class.open]="open" (click)="$event.target === $event.currentTarget && cancel()">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>{{ isEditing ? 'Edit — ' + editingEmployee?.fullName : 'Add Employee' }}</h2>
+      <button class="modal-close" type="button" (click)="cancel()">&times;</button>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="modal-form">
+      <div class="field-row">
+        <label>First name
+          <input class="input" formControlName="firstName" />
+        </label>
+        <label>Last name
+          <input class="input" formControlName="lastName" />
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label>Email
+          <input class="input" type="email" formControlName="email" />
+        </label>
+        <label>Phone
+          <input class="input" formControlName="phoneNumber" />
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label>Department
+          <input class="input" formControlName="department" list="deptSuggestions" />
+          <datalist id="deptSuggestions">
+            <option *ngFor="let d of departmentSuggestions" [value]="d"></option>
+          </datalist>
+        </label>
+        <label>Designation
+          <input class="input" formControlName="designation" />
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label>Salary (₹ / month)
+          <input class="input" type="number" min="0" formControlName="salary" />
+        </label>
+        <label class="checkbox-label">
+          <input type="checkbox" formControlName="isActive" /> Active employee
+        </label>
+      </div>
+
+      <p class="form-error" *ngIf="errorMessage">{{ errorMessage }}</p>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-ghost" (click)="cancel()">Cancel</button>
+        <button type="submit" class="btn btn-primary" [disabled]="saving">
+          {{ saving ? 'Saving…' : 'Save Employee' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
